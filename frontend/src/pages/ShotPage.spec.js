@@ -608,6 +608,107 @@ describe('ShotPage teaching receipt', () => {
     expect(wrapper.text()).toContain('backlight · rule of thirds')
     expect(wrapper.text()).toContain('410 ms')
     expect(wrapper.text()).not.toContain('score')
+    expect(wrapper.find('[data-exposure-triangle="true"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('renders interactive EXIF Exposure Triangle telemetry and switches axis explanations on click', async () => {
+    const store = useShootsStore()
+    store.shots = [
+      {
+        shot: {
+          id: 'exif-shot',
+          filename: 'IMG_exif.jpg',
+          status: 'analyzed',
+          blobs: { original: 'users/u/shots/exif/original.jpg' },
+          grid: { cols: 8, rows: 6, width: 800, height: 600 },
+          exif: {
+            f_number: 1.8,
+            exposure_time_s: 1 / 500,
+            iso: 100,
+            focal_length_35mm: 26,
+            model: 'Pixel 8 Pro',
+          },
+        },
+        analysis: {
+          shot_id: 'exif-shot',
+          model: 'gemini-3.7-flash',
+          prompt_version: 'prompt-test',
+          techniques: [],
+          observations: [],
+          findings: [],
+          composition: { guide: 'thirds', subject_cells: ['C4'], moves: [] },
+          critique: '',
+          panel: {},
+        },
+        teaching: {},
+      },
+    ]
+
+    const wrapper = mount(ShotPage, {
+      props: { shotId: 'exif-shot' },
+      global: { plugins: [pinia, router] },
+    })
+
+    const strip = wrapper.get('[data-exposure-triangle="true"]')
+    expect(strip.text()).toContain('EXIF Exposure Triangle')
+    expect(strip.text()).toContain('EV100 10.7')
+    expect(strip.text()).toContain('golden hour or a bright interior')
+    expect(strip.text()).toContain('f/1.8')
+    expect(strip.text()).toContain('1/500 s')
+    expect(strip.text()).toContain('ISO 100')
+    expect(strip.text()).toContain('Inside 1/52 s handheld limit at 26 mm')
+
+    await strip.get('[data-exposure-axis="shutter"]').trigger('click')
+    expect(strip.get('[data-exposure-axis="shutter"]').attributes('aria-pressed')).toBe('true')
+    expect(strip.get('[data-exposure-detail]').text()).toContain('1/500 s sets motion blur vs freeze')
+
+    await strip.get('[data-exposure-axis="iso"]').trigger('click')
+    expect(strip.get('[data-exposure-axis="iso"]').attributes('aria-pressed')).toBe('true')
+    expect(strip.get('[data-exposure-detail]').text()).toContain('ISO 100 amplifies the sensor signal')
+    wrapper.unmount()
+  })
+
+  it('handles partial EXIF tags gracefully without guessing missing triangle values', () => {
+    const store = useShootsStore()
+    store.shots = [
+      {
+        shot: {
+          id: 'partial-exif-shot',
+          filename: 'IMG_partial.jpg',
+          status: 'analyzed',
+          blobs: { original: 'users/u/shots/partial/original.jpg' },
+          grid: { cols: 8, rows: 6, width: 800, height: 600 },
+          exif: {
+            exposure_time_s: 1 / 20,
+            focal_length_35mm: 50,
+          },
+        },
+        analysis: {
+          shot_id: 'partial-exif-shot',
+          model: 'gemini-3.7-flash',
+          prompt_version: 'prompt-test',
+          techniques: [],
+          observations: [],
+          findings: [],
+          composition: { guide: 'thirds', subject_cells: ['C4'], moves: [] },
+          critique: '',
+          panel: {},
+        },
+        teaching: {},
+      },
+    ]
+
+    const wrapper = mount(ShotPage, {
+      props: { shotId: 'partial-exif-shot' },
+      global: { plugins: [pinia, router] },
+    })
+
+    const strip = wrapper.get('[data-exposure-triangle="true"]')
+    expect(strip.text()).toContain('Partial EXIF tags')
+    expect(strip.text()).toContain('1/20 s')
+    expect(strip.text()).toContain('Missing')
+    expect(strip.text()).toContain('Slower than 1/100 s handheld limit at 50 mm')
     wrapper.unmount()
   })
 })

@@ -4,6 +4,7 @@ import { mapActions, mapState } from 'pinia'
 import CompanionReceipt from '@/components/CompanionReceipt.vue'
 import CropComparison from '@/components/CropComparison.vue'
 import DisclosureRow from '@/components/DisclosureRow.vue'
+import ExposureTriangle from '@/components/ExposureTriangle.vue'
 import MeasuredStrip from '@/components/MeasuredStrip.vue'
 import ShotCanvas from '@/components/ShotCanvas.vue'
 import ShotDeconstruction from '@/components/ShotDeconstruction.vue'
@@ -40,7 +41,7 @@ function dedupe(lines, limit, grid) {
  */
 export default {
   name: 'ShotPage',
-  components: { CompanionReceipt, CropComparison, DisclosureRow, ShotCanvas, ShotDeconstruction, MeasuredStrip },
+  components: { CompanionReceipt, CropComparison, DisclosureRow, ExposureTriangle, ShotCanvas, ShotDeconstruction, MeasuredStrip },
   props: { shotId: { type: String, required: true } },
   data() {
     return {
@@ -677,6 +678,8 @@ export default {
             </section>
 
             <MeasuredStrip class="mt-4" :tone="shot.tone" :motion="shot.motion" />
+
+            <ExposureTriangle class="mt-4" :exif="shot.exif" :video="shot.video" />
 
             <section v-if="quickRead || (!isSampleRecord && hybridConfigured)" class="surface mt-4 p-4 sm:p-5">
               <div class="flex flex-wrap items-center justify-between gap-2">
