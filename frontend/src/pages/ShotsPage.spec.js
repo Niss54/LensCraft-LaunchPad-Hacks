@@ -98,4 +98,72 @@ describe('Hybrid visibility across Shots and Now', () => {
     expect(runSpy).toHaveBeenCalledTimes(1)
     expect(runSpy).toHaveBeenCalledWith('shot-3', img)
   })
+
+  it('filters Shots across Shoot and date groups by detected Technique and resets cleanly', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/shots', name: 'shots', component: ShotsPage },
+        { path: '/shots/:shotId', name: 'shot', component: EmptyPage },
+        { path: '/shoots/:shootId/records/:revision', name: 'shoot-record', component: EmptyPage },
+      ],
+    })
+    await router.push('/shots')
+    await router.isReady()
+
+    const store = useShootsStore()
+    store.me = { id: 'photographer', record_mode: 'real' }
+    store.mobile = {
+      latest_shoot: {
+        id: 'shoot-1',
+        status: 'settled',
+        current_record_revision: 1,
+        started_at: '2026-11-30T10:00:00Z',
+        ordered_shot_ids: ['s1', 's2'],
+      },
+      latest_shoot_record: {
+        shoot_id: 'shoot-1',
+        revision: 1,
+      },
+    }
+    store.shots = [
+      {
+        shot: { id: 's1', filename: 'street_thirds.jpg', kind: 'photo', status: 'analyzed', ingested_at: '2026-11-30T10:00:00Z', blobs: { thumb: 't1.jpg' } },
+        analysis: { techniques: [{ technique_id: 'rule_of_thirds' }, { technique_id: 'backlight' }] },
+      },
+      {
+        shot: { id: 's2', filename: 'alley_negative.jpg', kind: 'photo', status: 'analyzed', ingested_at: '2026-11-30T09:55:00Z', blobs: { thumb: 't2.jpg' } },
+        analysis: { techniques: [{ technique_id: 'negative_space' }] },
+      },
+      {
+        shot: { id: 's3', filename: 'earlier_thirds.jpg', kind: 'photo', status: 'analyzed', ingested_at: '2026-11-28T11:00:00Z', blobs: { thumb: 't3.jpg' } },
+        analysis: { techniques: [] },
+        quick_read: { inference_source: 'on_device', techniques: ['rule_of_thirds'] },
+      },
+    ]
+
+    const wrapper = mount(ShotsPage, { global: { plugins: [pinia, router] } })
+    const filterBar = wrapper.get('[data-technique-filter-bar="true"]')
+    expect(filterBar.text()).toContain('All Shots · 3')
+    expect(filterBar.text()).toContain('Rule of thirds · 2')
+    expect(filterBar.text()).toContain('Negative space · 1')
+    expect(filterBar.text()).toContain('Backlight · 1')
+    expect(wrapper.findAll('a[href^="/shots/"]')).toHaveLength(3)
+
+    await filterBar.get('[data-technique-filter="negative_space"]').trigger('click')
+    expect(filterBar.get('[data-technique-filter="negative_space"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-filter-status]').text()).toContain('Showing 1 of 3 · Negative space')
+    const filteredLinks = wrapper.findAll('a[href^="/shots/"]')
+    expect(filteredLinks).toHaveLength(1)
+    expect(filteredLinks[0].attributes('href')).toBe('/shots/s2')
+
+    await filterBar.get('[data-technique-filter="rule_of_thirds"]').trigger('click')
+    expect(wrapper.get('[data-filter-status]').text()).toContain('Showing 2 of 3 · Rule of thirds')
+    expect(wrapper.findAll('a[href^="/shots/"]').map((el) => el.attributes('href'))).toEqual(['/shots/s1', '/shots/s3'])
+
+    await filterBar.get('[data-technique-filter="all"]').trigger('click')
+    expect(wrapper.findAll('a[href^="/shots/"]')).toHaveLength(3)
+    expect(wrapper.find('[data-filter-status]').exists()).toBe(false)
+    wrapper.unmount()
+  })
 })

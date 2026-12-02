@@ -2,6 +2,11 @@
 import { mapActions, mapState } from 'pinia'
 
 import DriveImportPanel from '@/components/DriveImportPanel.vue'
+import {
+  collectTechniqueFilters,
+  extractShotTechniqueIds,
+  formatTechniqueLabel,
+} from '@/domain/techniques'
 import { isHybridConfigured } from '@/firebase'
 import { useShootsStore } from '@/stores/shoots'
 
@@ -37,6 +42,11 @@ function dayLabel(key) {
 export default {
   name: 'ShotsPage',
   components: { DriveImportPanel },
+  data() {
+    return {
+      selectedTechnique: String(this.$route?.query?.technique || '').trim(),
+    }
+  },
   computed: {
     ...mapState(useShootsStore, ['orderedShots', 'inspirations', 'seeding', 'me', 'mobile', 'hybridReads', 'hybridBusy']),
     hybridConfigured() {
@@ -45,11 +55,20 @@ export default {
     isSampleRecord() {
       return this.me?.record_mode === 'sample'
     },
+    techniqueOptions() {
+      return collectTechniqueFilters(this.orderedShots, this.hybridReads)
+    },
+    activeTechniqueLabel() {
+      if (!this.selectedTechnique) return ''
+      const option = this.techniqueOptions.find((item) => item.id === this.selectedTechnique)
+      return option?.label || formatTechniqueLabel(this.selectedTechnique)
+    },
     rows() {
       return this.orderedShots.map((v) => {
+        const extraQuick = this.hybridReads[v.shot.id]?.quick_read
         const quickSource =
           v.quick_read?.inference_source ||
-          this.hybridReads[v.shot.id]?.quick_read?.inference_source ||
+          extraQuick?.inference_source ||
           ''
         const quickBusy = Boolean(this.hybridBusy[v.shot.id])
         const hybridLabel = quickBusy
@@ -61,6 +80,7 @@ export default {
               : !this.isSampleRecord && this.hybridConfigured && v.shot.kind !== 'video'
                 ? 'Tap for Hybrid Read'
                 : ''
+        const techniques = extractShotTechniqueIds(v, extraQuick)
         return {
           id: v.shot.id,
           name: v.shot.filename,
@@ -69,6 +89,8 @@ export default {
           pending: !v.analysis && v.shot.status !== 'failed',
           failed: v.shot.status === 'failed',
           readable: Boolean(v.analysis),
+          techniques,
+          primaryTechniqueLabel: techniques.length ? formatTechniqueLabel(techniques[0]) : '',
           quickSource,
           hybridLabel,
           at: v.shot.captured_at || v.shot.ingested_at,
@@ -77,13 +99,17 @@ export default {
         }
       })
     },
+    filteredRows() {
+      if (!this.selectedTechnique) return this.rows
+      return this.rows.filter((row) => row.techniques.includes(this.selectedTechnique))
+    },
     groups() {
       const latestShoot = this.mobile?.latest_shoot
       const latestIds = new Set(latestShoot?.ordered_shot_ids || [])
-      const byId = new Map(this.rows.map((row) => [row.id, row]))
+      const byId = new Map(this.filteredRows.map((row) => [row.id, row]))
       const latestItems = (latestShoot?.ordered_shot_ids || []).map((id) => byId.get(id)).filter(Boolean)
       const buckets = new Map()
-      const rows = this.rows
+      const rows = this.filteredRows
         .filter((row) => !latestIds.has(row.id))
         .sort((a, b) => (b.at || '').localeCompare(a.at || ''))
       for (const row of rows) {
@@ -123,13 +149,25 @@ export default {
     summary() {
       return {
         total: this.rows.length,
+        shown: this.filteredRows.length,
         read: this.rows.filter((row) => row.readable).length,
         kept: this.rows.filter((row) => row.kept).length,
       }
     },
   },
+  watch: {
+    '$route.query.technique'(next) {
+      if (next !== undefined) this.selectedTechnique = String(next || '').trim()
+    },
+  },
   methods: {
     ...mapActions(useShootsStore, ['seed', 'restoreInspiration']),
+    selectTechnique(techniqueId) {
+      this.selectedTechnique = this.selectedTechnique === techniqueId ? '' : techniqueId
+    },
+    clearTechniqueFilter() {
+      this.selectedTechnique = ''
+    },
     onPick(event, sourceRole) {
       const files = [...(event.target.files || [])]
       event.target.value = ''
@@ -168,7 +206,50 @@ export default {
       <span v-else class="rounded-full border border-edge px-3 py-2 text-[11px] text-muted">Sample · actions disabled</span>
     </header>
 
-    <DriveImportPanel v-if="!groups.length && !isSampleRecord" />
+    <section
+      v-if="techniqueOptions.length"
+      aria-label="Filter shots by detected technique"
+      data-technique-filter-bar="true"
+      class="mt-6 flex flex-wrap items-center gap-2"
+    >
+      <button
+        type="button"
+        data-technique-filter="all"
+        :aria-pressed="!selectedTechnique"
+        class="min-h-9 rounded-full border px-3 py-1.5 text-[12px] font-medium transition"
+        :class="!selectedTechnique
+          ? 'border-accent bg-accent/15 text-accent'
+          : 'border-edge bg-panel text-muted hover:border-edge-strong hover:text-paper'"
+        @click="clearTechniqueFilter"
+      >
+        All Shots · {{ summary.total }}
+      </button>
+      <button
+        v-for="option in techniqueOptions"
+        :key="option.id"
+        type="button"
+        :data-technique-filter="option.id"
+        :aria-pressed="selectedTechnique === option.id"
+        class="min-h-9 rounded-full border px-3 py-1.5 text-[12px] transition"
+        :class="selectedTechnique === option.id
+          ? 'border-accent bg-accent/15 font-medium text-accent'
+          : 'border-edge bg-panel text-neutral-300 hover:border-edge-strong hover:text-paper'"
+        @click="selectTechnique(option.id)"
+      >
+        {{ option.label }} · {{ option.count }}
+      </button>
+      <span v-if="selectedTechnique" data-filter-status class="ml-auto t-meta text-neutral-300">
+        Showing {{ summary.shown }} of {{ summary.total }} · {{ activeTechniqueLabel }}
+      </span>
+    </section>
+
+    <DriveImportPanel v-if="!rows.length && !isSampleRecord" />
+
+    <section v-if="selectedTechnique && !groups.length && rows.length" data-empty-technique-filter="true" class="surface mt-8 p-6 text-center sm:p-8">
+      <p class="eyebrow text-accent">No matching Shots</p>
+      <p class="mt-2 t-body">No Shots in this archive carry {{ activeTechniqueLabel }}.</p>
+      <button type="button" class="btn-quiet mt-4 px-4" @click="clearTechniqueFilter">Show all Shots</button>
+    </section>
 
     <div v-if="groups.length" class="mt-9 space-y-10">
       <section
@@ -205,6 +286,9 @@ export default {
             </span>
 
             <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-3 pb-3 pt-10">
+              <p v-if="r.primaryTechniqueLabel" class="mb-0.5 truncate text-[10px] font-medium text-neutral-200">
+                {{ r.primaryTechniqueLabel }}
+              </p>
               <p
                 v-if="r.hybridLabel"
                 class="mb-0.5 truncate text-[10px] font-medium"
@@ -240,9 +324,9 @@ export default {
       </div>
     </section>
 
-    <DriveImportPanel v-if="groups.length && !isSampleRecord" class="mt-12" />
+    <DriveImportPanel v-if="rows.length && !isSampleRecord" class="mt-12" />
 
-    <section v-if="!groups.length && !inspirations.length" class="surface mt-10 p-7 text-center sm:p-10">
+    <section v-if="!rows.length && !inspirations.length" class="surface mt-10 p-7 text-center sm:p-10">
       <p class="eyebrow text-accent">No archive yet</p>
       <h2 class="mt-3 text-2xl font-semibold text-paper">Your first pattern needs more than a prompt.</h2>
       <p class="mx-auto mt-3 max-w-md t-body">Add a few Shots. LensCraft will preserve what it can read and say nothing about what it cannot.</p>
