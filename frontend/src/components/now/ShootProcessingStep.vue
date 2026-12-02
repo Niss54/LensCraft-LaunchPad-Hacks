@@ -1,4 +1,8 @@
 <script>
+import { mapActions, mapState } from 'pinia'
+
+import { useShootsStore } from '@/stores/shoots'
+
 export default {
   name: 'ShootProcessingStep',
   props: {
@@ -6,6 +10,7 @@ export default {
     members: { type: Array, default: () => [] },
   },
   computed: {
+    ...mapState(useShootsStore, ['busy', 'me']),
     shotCount() {
       return this.shoot.ordered_shot_ids?.length || this.members.length
     },
@@ -39,6 +44,12 @@ export default {
       }
       return 'The Shoot is settled, but its matching record is not available yet. LensCraft will not substitute an older result.'
     },
+    canFinishNow() {
+      return this.shoot.status === 'open' && this.shotCount > 0 && this.me?.record_mode !== 'sample'
+    },
+  },
+  methods: {
+    ...mapActions(useShootsStore, ['finishShoot']),
   },
 }
 </script>
@@ -85,6 +96,19 @@ export default {
       <p class="mt-5 t-meta">
         {{ sceneCount }} {{ sceneCount === 1 ? 'Scene' : 'Scenes' }} so far. You can leave. LensCraft will put the finished Shoot here and will never substitute an older result.
       </p>
+
+      <div v-if="canFinishNow" class="mt-6 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          data-finish-shoot="true"
+          class="btn px-5"
+          :disabled="busy === 'finish-shoot'"
+          @click="finishShoot(shoot.id)"
+        >
+          {{ busy === 'finish-shoot' ? 'Settling Shoot Record…' : 'Finish this Shoot now' }}
+        </button>
+        <span class="t-meta">Creates your Shoot Record &amp; Study Card immediately without waiting 30 minutes.</span>
+      </div>
     </div>
   </section>
 </template>

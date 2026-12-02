@@ -93,8 +93,8 @@ export default {
       <span v-else class="t-meta">Partial EXIF tags</span>
     </div>
 
-    <div class="mt-4 grid gap-4 sm:grid-cols-[180px_minmax(0,1fr)] sm:items-center">
-      <div class="mx-auto w-[180px] shrink-0 rounded-xl border border-edge bg-panel-2/60 p-2">
+    <div class="mt-4 grid gap-3">
+      <div class="mx-auto w-[196px] rounded-xl border border-edge bg-panel-2/60 p-2">
         <svg viewBox="0 0 220 154" class="h-auto w-full" role="img" aria-label="Exposure triangle diagram">
           <polygon
             points="110,18 28,132 192,132"

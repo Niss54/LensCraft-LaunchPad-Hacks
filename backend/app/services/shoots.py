@@ -313,6 +313,25 @@ async def _settle_if_ready(ctx: Context, shoot: Shoot) -> ShootRecord | None:
     return record
 
 
+async def finish_shoot(
+    ctx: Context, user_id: str, shoot_id: str
+) -> tuple[Shoot, ShootRecord | None]:
+    """Close an open Shoot immediately on explicit user request and settle if ready."""
+    shoot = await repo.get_shoot(ctx.store, shoot_id)
+    if shoot.user_id != user_id:
+        raise repo.UnknownEntity(f"shoot {shoot_id}")
+    user = await repo.get_user(ctx.store, user_id)
+    if user.record_mode == "sample":
+        raise PermissionError("Sample records are read only.")
+    if shoot.status is ShootStatus.SETTLED:
+        record = await repo.find_shoot_record(ctx.store, shoot.id, shoot.revision)
+        return shoot, record
+    closing, _ = await repo.mark_shoot_closing(ctx.store, shoot.id)
+    record = await _settle_if_ready(ctx, closing)
+    updated = await repo.get_shoot(ctx.store, shoot.id)
+    return updated, record
+
+
 async def _ordered_shot_ids(ctx: Context, shot_ids: list[str]) -> list[str]:
     shots = [await repo.get_shot(ctx.store, shot_id) for shot_id in set(shot_ids)]
     return [

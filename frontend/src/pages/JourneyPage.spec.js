@@ -597,4 +597,38 @@ describe('Journey repeatability evidence', () => {
       HTMLAnchorElement.prototype.click = origClick
     }
   })
+
+  it('offers Finish this Shoot now and provisional Study Card export when Shoot is still open', async () => {
+    const store = useShootsStore()
+    store.me = { id: 'photographer', record_mode: 'real' }
+    store.profile = { shots: 1, keepers: 0, scenes: 1, dimensions: [], blind_spots: [] }
+    store.shots = [
+      {
+        shot: { id: 'open-1', filename: 'street_open.jpg', blobs: { thumb: 't1.jpg' }, exif: { f_number: 1.8, exposure_time_s: 1 / 250, iso: 100 } },
+        analysis: { techniques: [{ technique_id: 'rule_of_thirds' }] },
+      },
+    ]
+    store.mobile = {
+      latest_shoot: {
+        id: 'shoot-open-1',
+        status: 'open',
+        ordered_shot_ids: ['open-1'],
+        ordered_scene_ids: ['scene-1'],
+      },
+      latest_shoot_record: null,
+    }
+    store.finishShoot = async () => {}
+
+    const wrapper = mount(JourneyPage, {
+      global: {
+        plugins: [pinia],
+        mocks: { $route: { query: {} } },
+        stubs: { RouterLink: { template: '<a><slot /></a>' } },
+      },
+    })
+
+    expect(wrapper.text()).toContain('Active Shoot · Ready to finish')
+    expect(wrapper.find('[data-finish-shoot="true"]').exists()).toBe(true)
+    expect(wrapper.find('[data-study-export-bar="true"]').exists()).toBe(true)
+  })
 })

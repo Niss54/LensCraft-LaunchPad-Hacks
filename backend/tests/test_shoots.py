@@ -533,3 +533,44 @@ async def test_identical_inputs_repeat_receipt_and_analysis_change_updates_prove
     )
     assert first.receipt == changed.receipt
     assert first.provenance.analysis_versions != changed.provenance.analysis_versions
+
+
+def test_finish_shoot_endpoint_settles_open_shoot_immediately():
+    ctx = context()
+    start = datetime(2026, 11, 30, 14, 0, tzinfo=UTC)
+    shot = asyncio.run(camera_shot(ctx, "shot_finish_now", start))
+    shot.grid = GridSpec(cols=7, rows=7, width=1200, height=1600)
+    asyncio.run(repo.put_shot(ctx.store, shot))
+    asyncio.run(
+        repo.put_analysis(
+            ctx.store,
+            Analysis(
+                shot_id=shot.id,
+                user_id=shot.user_id,
+                model="reader-v1",
+                prompt_version="prompt-v1",
+                composition=Composition(subject_x=0.33, subject_y=0.5),
+            ),
+        )
+    )
+    membership = asyncio.run(shoots.observe_shot(ctx, shot.id))
+    asyncio.run(settle_run(ctx, shot))
+
+    main.app.dependency_overrides[deps.get_context] = lambda: ctx
+    main.app.dependency_overrides[current_user] = lambda: {
+        "id": "shoot_user",
+        "email": "shoot-user@example.test",
+    }
+    try:
+        with TestClient(main.app) as client:
+            resp = client.post(f"/api/shoots/{membership.shoot_id}/finish")
+            assert resp.status_code == 200
+            body = resp.json()
+            assert body["shoot"]["status"] == "settled"
+            assert body["record"]["shoot_id"] == membership.shoot_id
+            assert body["record"]["revision"] == 1
+
+            missing = client.post("/api/shoots/shoot_missing/finish")
+            assert missing.status_code == 404
+    finally:
+        main.app.dependency_overrides.clear()

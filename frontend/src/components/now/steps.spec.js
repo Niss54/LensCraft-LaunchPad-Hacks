@@ -187,7 +187,7 @@ describe('NowPage Drive independence', () => {
     expect(wrapper.text()).not.toContain('Your outing became a useful record')
   })
 
-  it('does not present an older Shoot Record as the result of a newer open Shoot', () => {
+  it('does not present an older Shoot Record as the result of a newer open Shoot', async () => {
     const store = useShootsStore()
     store.me = { id: 'photographer-1', drive_folder_id: '' }
     store.shots = [
@@ -227,6 +227,10 @@ describe('NowPage Drive independence', () => {
     expect(wrapper.text()).toContain('30 minutes')
     expect(wrapper.text()).not.toContain('Your Shoot is ready')
     expect(wrapper.text()).not.toContain('Old fixture result')
+
+    store.finishShoot = vi.fn().mockResolvedValue({})
+    await wrapper.get('[data-finish-shoot="true"]').trigger('click')
+    expect(store.finishShoot).toHaveBeenCalledWith('new-shoot')
   })
 })
 

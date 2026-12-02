@@ -565,6 +565,16 @@ export const useShootsStore = defineStore('shoots', {
       })
     },
 
+    /** Settle the active open Shoot immediately rather than waiting for the 30-minute idle gap. */
+    async finishShoot(shootId) {
+      if (!shootId) return null
+      return this.run('finish-shoot', async () => {
+        const result = await api.post(`/api/shoots/${shootId}/finish`, {})
+        await this.fetchAll()
+        return result
+      })
+    },
+
     /**
      * Run Firebase AI Logic hybrid inference (`PREFER_ON_DEVICE`: Gemini Nano on-device
      * when supported in Chrome, cloud Gemini fallback protected by App Check otherwise)

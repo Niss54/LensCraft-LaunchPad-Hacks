@@ -374,10 +374,32 @@ export default {
       const shoot = this.mobile?.latest_shoot
       return shoot?.id === this.latestShootRecord?.shoot_id ? shoot : null
     },
+    activeOpenShoot() {
+      const shoot = this.mobile?.latest_shoot
+      return shoot && shoot.status === 'open' ? shoot : null
+    },
     latestShootMemberViews() {
-      const ids = this.latestShootRecord?.shot_ids || []
+      const ids = this.latestShootRecord?.shot_ids || this.activeOpenShoot?.ordered_shot_ids || []
       if (ids.length) return ids.map((id) => this.shotById(id)).filter(Boolean)
       return this.orderedShots
+    },
+    provisionalShootRecord() {
+      if (this.latestShootRecord || !this.activeOpenShoot || !this.latestShootMemberViews.length) return null
+      const readableCount = this.latestShootMemberViews.filter((view) => Boolean(view?.analysis)).length
+      const sceneCount = this.activeOpenShoot.ordered_scene_ids?.length || 1
+      return {
+        shoot_id: this.activeOpenShoot.id,
+        revision: Number(this.activeOpenShoot.current_record_revision || 1),
+        shot_ids: this.latestShootMemberViews.map((view) => view.shot.id),
+        unreadable_shot_ids: [],
+        receipt: {
+          shot_count: this.latestShootMemberViews.length,
+          readable_shot_count: readableCount,
+          scene_count: sceneCount,
+          summary: `Active Shoot with ${this.latestShootMemberViews.length} Shot${this.latestShootMemberViews.length === 1 ? '' : 's'} across ${sceneCount} ${sceneCount === 1 ? 'Scene' : 'Scenes'}.`,
+        },
+        scout: { route: 'silence' },
+      }
     },
     latestShootSummary() {
       if (this.isSampleRecord && this.latestShootRecord) {
@@ -439,7 +461,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useShootsStore, ['connect', 'sync', 'enablePush', 'pairCamera', 'prepareDeconstruction', 'downloadDeconstructionPages']),
+    ...mapActions(useShootsStore, ['connect', 'sync', 'enablePush', 'pairCamera', 'prepareDeconstruction', 'downloadDeconstructionPages', 'finishShoot']),
     ...mapActions(useAuthStore, ['logout']),
     async signOut() {
       await this.logout()
@@ -542,6 +564,35 @@ export default {
             :profile="profile"
             :techniques="techniques"
             :is-sample-record="isSampleRecord"
+            compact
+          />
+        </section>
+
+        <section v-else-if="provisionalShootRecord && !isSampleRecord" class="surface p-5 sm:p-7">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p class="eyebrow text-accent">Active Shoot · Ready to finish</p>
+              <h2 class="mt-2 t-title">{{ provisionalShootRecord.receipt.summary }}</h2>
+              <p class="mt-2 t-body">Finish this outing now to lock your settled Shoot Record, or export a provisional Study Card right away.</p>
+            </div>
+            <button
+              v-if="activeOpenShoot"
+              type="button"
+              data-finish-shoot="true"
+              class="btn"
+              :disabled="busy === 'finish-shoot'"
+              @click="finishShoot(activeOpenShoot.id)"
+            >
+              {{ busy === 'finish-shoot' ? 'Settling Shoot Record…' : 'Finish this Shoot now' }}
+            </button>
+          </div>
+          <ShootStudyExportBar
+            :record="provisionalShootRecord"
+            :shoot="activeOpenShoot"
+            :member-views="latestShootMemberViews"
+            :profile="profile"
+            :techniques="techniques"
+            :is-sample-record="false"
             compact
           />
         </section>

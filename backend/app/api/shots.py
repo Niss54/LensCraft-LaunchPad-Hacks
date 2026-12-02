@@ -19,6 +19,8 @@ from app.domain.entities import (
     Run,
     RunStage,
     RunStatus,
+    Shoot,
+    ShootRecord,
     Shot,
     ShotStatus,
     ShotTeachingReceipt,
@@ -34,6 +36,7 @@ from app.infra.storage import content_type_for, requested_user_path
 from app.services import ingest, runs
 from app.services import journey as journey_service
 from app.services import profile as profile_service
+from app.services import shoots as shoots_service
 from app.services.context import Context
 
 router = APIRouter(prefix="/api", tags=["shots"])
@@ -440,6 +443,27 @@ async def list_runs(
 
 class LatestRunView(BaseModel):
     run: Run | None
+
+
+class FinishShootOut(BaseModel):
+    shoot: Shoot
+    record: ShootRecord | None = None
+
+
+@router.post("/shoots/{shoot_id}/finish", response_model=FinishShootOut)
+async def finish_shoot(
+    shoot_id: str,
+    session_user: dict[str, str] = Depends(current_user),
+    ctx: Context = Depends(get_context),
+) -> FinishShootOut:
+    """Close and settle an open Shoot immediately when the photographer finishes an outing."""
+    try:
+        shoot, record = await shoots_service.finish_shoot(ctx, session_user["id"], shoot_id)
+    except repo.UnknownEntity as exc:
+        raise HTTPException(404, "shoot not found") from exc
+    except PermissionError as exc:
+        raise HTTPException(403, str(exc)) from exc
+    return FinishShootOut(shoot=shoot, record=record)
 
 
 @router.get("/runs/latest", response_model=LatestRunView)
