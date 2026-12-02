@@ -15,7 +15,7 @@ Built for **[LaunchPad Hacks](https://launchpad-hacks.devpost.com/)** (hosted by
 | Surface | Status / Location | Notes |
 |---|---|---|
 | **Source Repository** | [github.com/Niss54/LensCraft-LaunchPad-Hacks](https://github.com/Niss54/LensCraft-LaunchPad-Hacks) | Full-stack Web PWA, FastAPI + Google ADK backend, and Android client |
-| **Live Web App** | Pending fresh Railway deployment | Configure `<your-railway-domain>` on Railway (`Dockerfile` + `railway.json`); serves `/privacy` and `/terms` on the same origin |
+| **Live Web App** | [lenscraft-launchpad-hacks-production.up.railway.app](https://lenscraft-launchpad-hacks-production.up.railway.app) | Single-container Railway deployment (`Dockerfile` + `railway.json`); serves `/privacy` and `/terms` on the same origin |
 | **Demo Video** | Pending fresh LaunchPad Hacks walkthrough | <!-- TODO: add new YouTube walkthrough URL once uploaded --> |
 | **Android Client** | [`android/`](android/) | Native Kotlin + Compose + WorkManager Phone Source with Firebase AI Logic & Reviewer Demo Passcode |
 | **Sign-In Options** | Google OAuth 2.0 & Reviewer Demo Passcode | Passcode endpoint `POST /auth/judge-login` (web) and `POST /auth/android/judge-session` (Android) |
@@ -24,10 +24,10 @@ Built for **[LaunchPad Hacks](https://launchpad-hacks.devpost.com/)** (hosted by
 
 Because Google OAuth consent screens restrict arbitrary external accounts while in testing mode, reviewers can sign in immediately with the configured **Judge Demo Access (Passcode)** flow:
 
-1. Open `/login` on the deployed web app (or **Judge Demo Access (Passcode)** on Android).
+1. Open [the login page](https://lenscraft-launchpad-hacks-production.up.railway.app/login) on the deployed web app (or **Judge Demo Access (Passcode)** on Android).
 2. Click **Judge Demo Access (Passcode)** and enter the configured `JUDGE_ACCESS_CODE`:
-   - **Passcode:** `<SET_YOUR_RAILWAY_JUDGE_ACCESS_CODE>` *(matches the Railway `JUDGE_ACCESS_CODE` environment variable and Devpost Testing Credentials)*
-3. Once signed in, you can upload Shots, run Hybrid Quick Reads, trigger the multi-agent Analyst pipeline, inspect Shoot Records, and view Journey updates.
+   - **Passcode:** `LC-JUDGE-95F03A35` *(configured on Railway and mirrored in Devpost Testing Credentials)*
+3. Once signed in, you can upload Shots, run Hybrid Quick Reads, trigger the multi-agent Analyst pipeline, inspect interactive **EXIF Exposure Triangle** telemetry on `ShotPage`, filter archive cards by **detected Technique** on `ShotsPage`, and export downloadable **Shoot Summary / Study Cards** (JSON, Markdown, and standalone HTML) from `ShootRecordPage` and `JourneyPage`.
 
 ## Why This Stack (Problem-Driven Design)
 
@@ -139,7 +139,7 @@ The backend suite uses real files, real ffmpeg, real stores, and integration con
 3. When you generate a Railway public domain, `RAILWAY_PUBLIC_DOMAIN` automatically derives `FRONTEND_ORIGIN`, `OAUTH_REDIRECT_URI`, `DRIVE_WEBHOOK_URL`, and `SESSION_HTTPS_ONLY=true`.
 4. Set required environment variables on Railway:
    - `GOOGLE_API_KEY`, `MODEL_FLASH=gemini-3-flash-preview`, `HYBRID_CLIENT_MODEL=gemini-3-flash-preview`, and optional `GROQ_API_KEY` (Groq multimodal/text backup when Gemini quota exhausts)
-   - `USE_VERTEX_AI=false`, `CLOUD_STATE=false`, `ALLOW_DEV_LOGIN=false` (set `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` with `<railway-url>/auth/callback` in Google OAuth, `JUDGE_ACCESS_CODE=<your-judge-access-code>` for reviewer access, and optional `GOOGLE_SITE_VERIFICATION=<token>` for Search Console)
+   - `USE_VERTEX_AI=false`, `CLOUD_STATE=false`, `ALLOW_DEV_LOGIN=false` (set `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` with `https://lenscraft-launchpad-hacks-production.up.railway.app/auth/callback` in Google OAuth, `JUDGE_ACCESS_CODE=<your-judge-access-code>` for reviewer access, and optional `GOOGLE_SITE_VERIFICATION=<token>` for Search Console)
    - `SESSION_SECRET`, `TASKS_TOKEN`
    - `VITE_FIREBASE_*` and `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` (passed cleanly as Docker build args for the frontend build)
 

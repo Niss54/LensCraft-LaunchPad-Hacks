@@ -249,9 +249,7 @@ device, Android version, permission state, and failing stage.
 
 Stop product expansion.
 
-The recording structure, proof ledger, refused claims, redaction checklist, and
-runtime placeholders are prepared in [submission proof](submission-proof.md). They
-remain empty until the approved Cloud and Xiaomi acceptance run supplies real ids.
+The recording structure, proof ledger, refused claims, and redaction checklist stay out of the main repository until the Cloud acceptance run supplies real IDs.
 
 The four-minute video should show this order:
 
