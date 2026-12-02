@@ -2,6 +2,7 @@
 import { mapActions, mapState } from 'pinia'
 
 import CompanionReceipt from '@/components/CompanionReceipt.vue'
+import ShootStudyExportBar from '@/components/ShootStudyExportBar.vue'
 import { humanizeLegacyText, scoutStory, shootSummary } from '@/domain/copy'
 import { useShootsStore } from '@/stores/shoots'
 
@@ -17,7 +18,7 @@ const SCOUT_LABELS = {
 
 export default {
   name: 'ShootRecordPage',
-  components: { CompanionReceipt },
+  components: { CompanionReceipt, ShootStudyExportBar },
   props: {
     shootId: { type: String, required: true },
     revision: { type: [String, Number], required: true },
@@ -85,6 +86,9 @@ export default {
         index,
         view: this.shotById(id),
       }))
+    },
+    memberViews() {
+      return this.memberRows.map((row) => row.view).filter(Boolean)
     },
     previewRows() {
       const rows = this.memberRows.filter((row) => row.view)
@@ -430,6 +434,14 @@ export default {
             {{ settledLabel }} · revision {{ record.revision }} · Scout {{ scoutLabel.toLocaleLowerCase() }}
           </p>
         </div>
+
+        <ShootStudyExportBar
+          :record="record"
+          :shoot="recordShoot"
+          :title="title"
+          :member-views="memberViews"
+          :is-sample-record="isSampleRecord"
+        />
       </section>
 
       <details class="mt-6 rounded-2xl border border-edge bg-panel">

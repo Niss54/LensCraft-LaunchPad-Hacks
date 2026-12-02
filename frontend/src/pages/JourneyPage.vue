@@ -7,6 +7,7 @@ import ConnectStep from '@/components/now/ConnectStep.vue'
 import DisclosureRow from '@/components/DisclosureRow.vue'
 import ExperimentRecord from '@/components/ExperimentRecord.vue'
 import ReproduceProof from '@/components/ReproduceProof.vue'
+import ShootStudyExportBar from '@/components/ShootStudyExportBar.vue'
 import TechniqueMap from '@/components/TechniqueMap.vue'
 import TendencyProfile from '@/components/TendencyProfile.vue'
 import { humanizeLegacyText, repeatabilitySummary, resultSummary, scoutStory, shootSummary } from '@/domain/copy'
@@ -32,7 +33,7 @@ function techniqueLabel(id) {
 /** The longitudinal answer first; distributions and execution logs second. */
 export default {
   name: 'JourneyPage',
-  components: { AgentLog, CompanionReceipt, ConnectStep, DisclosureRow, ExperimentRecord, JourneyFirstImpressionPrototype, ReproduceProof, TechniqueMap, TendencyProfile },
+  components: { AgentLog, CompanionReceipt, ConnectStep, DisclosureRow, ExperimentRecord, JourneyFirstImpressionPrototype, ReproduceProof, ShootStudyExportBar, TechniqueMap, TendencyProfile },
   data() {
     return { selectedCover: '', downloadNotice: '' }
   },
@@ -48,6 +49,7 @@ export default {
       'pairCode',
       'journey',
       'orderedShots',
+      'shotById',
       'profile',
       'techniques',
       'mobile',
@@ -368,6 +370,15 @@ export default {
     latestShootRecord() {
       return this.mobile?.latest_shoot_record || null
     },
+    latestShootObject() {
+      const shoot = this.mobile?.latest_shoot
+      return shoot?.id === this.latestShootRecord?.shoot_id ? shoot : null
+    },
+    latestShootMemberViews() {
+      const ids = this.latestShootRecord?.shot_ids || []
+      if (ids.length) return ids.map((id) => this.shotById(id)).filter(Boolean)
+      return this.orderedShots
+    },
     latestShootSummary() {
       if (this.isSampleRecord && this.latestShootRecord) {
         return `${this.latestShootRecord.receipt?.shot_count || this.latestShootRecord.shot_ids?.length || 0} Shot cards across ${this.latestShootRecord.receipt?.scene_count || 0} sample Scene groups.`
@@ -524,6 +535,15 @@ export default {
           >
             {{ isSampleRecord ? 'Inspect the sample Shoot layout' : 'Open Shoot Record' }}
           </RouterLink>
+          <ShootStudyExportBar
+            :record="latestShootRecord"
+            :shoot="latestShootObject"
+            :member-views="latestShootMemberViews"
+            :profile="profile"
+            :techniques="techniques"
+            :is-sample-record="isSampleRecord"
+            compact
+          />
         </section>
 
         <template v-if="!journeyPrototypeVariant">
@@ -764,7 +784,7 @@ export default {
                 :class="(selectedCover || deconstructionKeepers[0]?.id) === shot.id ? 'border-accent' : 'border-edge'"
                 @click="selectedCover = shot.id"
               >
-                <img :src="blobUrl(shot.blobs.thumb || shot.blobs.original)" alt="Possible story cover" class="h-28 w-28 rounded-lg object-cover" />
+                <img :src="blobUrl(shot.blobs?.thumb || shot.blobs?.original || '')" alt="Possible story cover" class="h-28 w-28 rounded-lg object-cover" />
               </button>
             </div>
             <button type="button" class="btn mt-4" :disabled="busy === 'deconstruction'" @click="createDeconstruction">

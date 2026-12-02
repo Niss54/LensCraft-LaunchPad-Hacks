@@ -533,4 +533,68 @@ describe('Journey repeatability evidence', () => {
     expect(text).not.toContain('model read')
     expect(text).not.toContain('You have not tried to repeat this on purpose yet')
   })
+
+  it('offers Shoot Study Card JSON/Markdown/HTML downloads with Journey context', async () => {
+    const store = useShootsStore()
+    store.me = { id: 'photographer', record_mode: 'real' }
+    store.profile = { shots: 6, keepers: 2, scenes: 2, dimensions: [], blind_spots: [] }
+    store.techniques = [
+      {
+        technique_id: 'rule_of_thirds',
+        name: 'Rule of thirds',
+        status: 'recurring',
+        corroborated: 4,
+        corroborated_shots: 4,
+        distinct_shoots: 2,
+      },
+    ]
+    store.shots = [
+      {
+        shot: { id: 's-1', filename: 'frame_1.jpg', kept_at: '2026-11-30T10:00:00Z', blobs: { thumb: 't1.jpg' }, exif: { f_number: 2.8, exposure_time_s: 1 / 125, iso: 200 } },
+        analysis: { techniques: [{ technique_id: 'rule_of_thirds' }] },
+      },
+    ]
+    store.mobile = {
+      latest_shoot: { id: 'shoot-j1', started_at: '2026-11-30T09:00:00Z' },
+      latest_shoot_record: {
+        shoot_id: 'shoot-j1',
+        revision: 1,
+        shot_ids: ['s-1'],
+        receipt: { shot_count: 1, scene_count: 1, summary: 'Journey summary line.' },
+        scout: { route: 'silence' },
+      },
+    }
+
+    const blobs = []
+    const origCreate = URL.createObjectURL
+    const origRevoke = URL.revokeObjectURL
+    URL.createObjectURL = (blob) => {
+      blobs.push(blob)
+      return `blob:journey-${blobs.length}`
+    }
+    URL.revokeObjectURL = () => {}
+    const origClick = HTMLAnchorElement.prototype.click
+    HTMLAnchorElement.prototype.click = () => {}
+
+    try {
+      const wrapper = mount(JourneyPage, {
+        global: {
+          plugins: [pinia],
+          mocks: { $route: { query: {} } },
+          stubs: { RouterLink: { template: '<a><slot /></a>' } },
+        },
+      })
+
+      const bar = wrapper.get('[data-study-export-bar="true"]')
+      await bar.get('[data-export-study="json"]').trigger('click')
+      expect(bar.get('[data-export-notice]').text()).toBe('Downloaded LensCraft-shoot-j1-r1-study-card.json')
+      const exported = JSON.parse(await blobs[0].text())
+      expect(exported.journey_context.recurring_techniques[0].name).toBe('Rule of thirds')
+      expect(exported.shots[0].filename).toBe('frame_1.jpg')
+    } finally {
+      URL.createObjectURL = origCreate
+      URL.revokeObjectURL = origRevoke
+      HTMLAnchorElement.prototype.click = origClick
+    }
+  })
 })
