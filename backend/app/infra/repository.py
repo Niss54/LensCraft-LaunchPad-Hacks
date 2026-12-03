@@ -1675,3 +1675,45 @@ async def delete_user_records(store: Store, user_id: str) -> None:
     await store.delete(OPEN_EXPERIMENTS, user_id)
     await store.delete(USERS, user_id)
     await store.delete(ACCOUNT_DELETIONS, user_id)
+
+
+async def delete_shot(store: Store, user_id: str, shot_id: str) -> None:
+    """Remove a single Shot and prune it from its Scene/Shoot membership."""
+    for collection in (SHOTS, ANALYSES, HYBRID_READS, RUNS):
+        await store.delete(collection, shot_id)
+
+    empty_scene_ids: set[str] = set()
+    for row in await store.query(SCENES, where={"user_id": user_id}):
+        members = [sid for sid in row.get("ordered_shot_ids", []) if sid != shot_id]
+        if len(members) == len(row.get("ordered_shot_ids", [])):
+            continue
+        if members:
+            row["ordered_shot_ids"] = members
+            await store.put(SCENES, str(row["id"]), row)
+        else:
+            empty_scene_ids.add(str(row["id"]))
+            await store.delete(SCENES, str(row["id"]))
+
+    for row in await store.query(SHOOTS, where={"user_id": user_id}):
+        shots_left = [sid for sid in row.get("ordered_shot_ids", []) if sid != shot_id]
+        scenes_left = [
+            scid for scid in row.get("ordered_scene_ids", []) if scid not in empty_scene_ids
+        ]
+        if (
+            len(shots_left) == len(row.get("ordered_shot_ids", []))
+            and len(scenes_left) == len(row.get("ordered_scene_ids", []))
+        ):
+            continue
+        shoot_id = str(row["id"])
+        if shots_left:
+            row["ordered_shot_ids"] = shots_left
+            row["ordered_scene_ids"] = scenes_left
+            await store.put(SHOOTS, shoot_id, row)
+        else:
+            await store.delete(SHOOTS, shoot_id)
+            for rec in await store.query(SHOOT_RECORDS, where={"user_id": user_id}):
+                if rec.get("shoot_id") == shoot_id:
+                    await store.delete(
+                        SHOOT_RECORDS,
+                        shoot_record_id(shoot_id, int(rec.get("revision", 1))),
+                    )

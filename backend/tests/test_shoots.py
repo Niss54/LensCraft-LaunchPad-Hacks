@@ -572,5 +572,9 @@ def test_finish_shoot_endpoint_settles_open_shoot_immediately():
 
             missing = client.post("/api/shoots/shoot_missing/finish")
             assert missing.status_code == 404
+
+            deleted = client.delete(f"/api/shots/{shot.id}")
+            assert deleted.status_code == 204
+            assert asyncio.run(repo.find_shot(ctx.store, shot.id)) is None
     finally:
         main.app.dependency_overrides.clear()

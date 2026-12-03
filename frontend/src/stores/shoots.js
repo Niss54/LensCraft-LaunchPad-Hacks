@@ -557,6 +557,15 @@ export const useShootsStore = defineStore('shoots', {
       })
     },
 
+    deleteShot(id) {
+      return this.run('delete-shot', async () => {
+        await api.del(`/api/shots/${id}`)
+        this.shots = this.shots.filter((item) => item.shot?.id !== id)
+        await this.fetchAll()
+        return true
+      })
+    },
+
     /** A code to type into the native camera, so it can be handed this account. */
     async pairCamera() {
       return this.run('pair', async () => {

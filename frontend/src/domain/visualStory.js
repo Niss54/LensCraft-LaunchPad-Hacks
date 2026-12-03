@@ -166,7 +166,7 @@ export function buildVisualStory(view) {
     if (markIsRenderable(mark, composition)) {
       story.push(
         storyStep(
-          "START HERE · SHOOTS' VISUAL READ",
+          "START HERE · LENSCRAFT'S VISUAL READ",
           'Start with what catches your eye first.',
           plain(
             analysis.observations?.[0] || 'LensCraft found the main subject and where it sits in the Shot.',
@@ -186,7 +186,7 @@ export function buildVisualStory(view) {
     if (!markIsRenderable(mark, composition)) return
     story.push(
       storyStep(
-        "ANOTHER CHOICE · SHOOTS' VISUAL READ",
+        "ANOTHER CHOICE · LENSCRAFT'S VISUAL READ",
         evidence.name || evidence.technique_id.replace(/_/g, ' '),
         plain(evidence.note || '', grid),
         mark,
@@ -200,7 +200,7 @@ export function buildVisualStory(view) {
       storyStep(
         teaching.notice_authority === 'measured'
           ? 'WHAT THE CAMERA FOUND'
-          : "WHAT STOOD OUT · SHOOTS' VISUAL READ",
+          : "WHAT STOOD OUT · LENSCRAFT'S VISUAL READ",
         teaching.notice_title,
         plain(teaching.notice_proof || '', grid),
         noticeMark,

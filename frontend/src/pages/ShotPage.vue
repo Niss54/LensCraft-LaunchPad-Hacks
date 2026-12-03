@@ -53,6 +53,8 @@ export default {
       keeping: false,
       correctingSource: false,
       confirmSource: false,
+      confirmDelete: false,
+      deletingShot: false,
       loadingShot: false,
       loadFailed: false,
       edgeProbeDetail: '',
@@ -366,6 +368,7 @@ export default {
       'fetchShot',
       'setKeeper',
       'moveShotToInspiration',
+      'deleteShot',
       'chooseExperimentDirection',
       'runQuickRead',
     ]),
@@ -429,6 +432,15 @@ export default {
         if (moved) await this.$router.push({ name: 'shots' })
       } finally {
         this.correctingSource = false
+      }
+    },
+    async removeShot() {
+      this.deletingShot = true
+      try {
+        const removed = await this.deleteShot(this.shotId)
+        if (removed) await this.$router.push({ name: 'shots' })
+      } finally {
+        this.deletingShot = false
       }
     },
   },
@@ -802,7 +814,21 @@ export default {
             <button v-if="!isSampleRecord" type="button" class="tap-target text-left hover:text-neutral-200" @click="confirmSource = true">
               This is Inspiration, not my Shot
             </button>
+            <button v-if="!isSampleRecord" type="button" data-delete-shot="true" class="tap-target text-left text-bad/85 hover:text-bad" @click="confirmDelete = true">
+              Delete this Shot
+            </button>
           </div>
+
+            <section v-if="confirmDelete && !isSampleRecord" class="mt-4 rounded-xl border border-bad/40 bg-bad/10 p-4">
+              <p class="t-body text-paper">Delete this Shot from your archive?</p>
+              <p class="mt-1 t-meta">It removes this file from your Shots and active Shoot.</p>
+              <div class="mt-4 flex gap-2">
+                <button type="button" data-confirm-delete-shot="true" class="btn-quiet px-4 text-bad" :disabled="deletingShot" @click="removeShot">
+                  {{ deletingShot ? 'Deleting…' : 'Delete permanently' }}
+                </button>
+                <button type="button" class="btn-quiet px-4" @click="confirmDelete = false">Cancel</button>
+              </div>
+            </section>
 
             <section v-if="confirmSource && !isSampleRecord" class="mt-4 rounded-xl border border-accent/35 bg-accent/5 p-4">
               <p class="t-body text-paper">Move this to Inspiration?</p>

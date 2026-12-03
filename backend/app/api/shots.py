@@ -328,6 +328,23 @@ async def set_keeper(
     return shot
 
 
+@router.delete("/shots/{shot_id}", status_code=204)
+async def delete_shot(
+    shot_id: str,
+    session_user: dict[str, str] = Depends(current_user),
+    ctx: Context = Depends(get_context),
+) -> Response:
+    """Remove an unwanted Shot and update the Photographer's map/shoot state."""
+    shot = await repo.find_shot(ctx.store, shot_id)
+    if shot is None or shot.user_id != session_user["id"]:
+        raise HTTPException(404, "shot not found")
+    await repo.delete_shot(ctx.store, shot.user_id, shot_id)
+    from app.services import cartographer
+
+    await cartographer.rebuild(ctx, shot.user_id)
+    return Response(status_code=204)
+
+
 class BucketView(BaseModel):
     bucket: str
     count: int
