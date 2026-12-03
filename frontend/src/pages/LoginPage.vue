@@ -8,6 +8,7 @@ export default {
   data() {
     return {
       config: { google: false, dev_login: false, judge_demo: false },
+      configLoaded: false,
       email: '',
       error: '',
       passcode: '',
@@ -21,6 +22,8 @@ export default {
       this.config = { google: false, dev_login: false, judge_demo: false, ...(await this.fetchConfig()) }
     } catch {
       this.config = { google: true, dev_login: false, judge_demo: false }
+    } finally {
+      this.configLoaded = true
     }
   },
   methods: {
@@ -133,7 +136,7 @@ export default {
           <p v-if="error" class="mt-3 t-meta text-bad">{{ error }}</p>
         </form>
 
-        <p v-if="!config.google && !config.dev_login && !config.judge_demo" class="mt-7 rounded-xl border border-bad/40 bg-bad/10 p-4 t-body text-bad">
+        <p v-if="configLoaded && !config.google && !config.dev_login && !config.judge_demo" class="mt-7 rounded-xl border border-bad/40 bg-bad/10 p-4 t-body text-bad">
           No sign-in method is configured. Set GOOGLE_CLIENT_ID, JUDGE_ACCESS_CODE, or ALLOW_DEV_LOGIN=true for local development.
         </p>
 

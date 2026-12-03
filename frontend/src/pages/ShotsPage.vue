@@ -45,6 +45,7 @@ export default {
   data() {
     return {
       selectedTechnique: String(this.$route?.query?.technique || '').trim(),
+      showAllTechniques: false,
     }
   },
   computed: {
@@ -57,6 +58,18 @@ export default {
     },
     techniqueOptions() {
       return collectTechniqueFilters(this.orderedShots, this.hybridReads)
+    },
+    visibleTechniqueOptions() {
+      if (this.showAllTechniques || this.techniqueOptions.length <= 8) return this.techniqueOptions
+      const top = this.techniqueOptions.slice(0, 8)
+      if (this.selectedTechnique && !top.some((item) => item.id === this.selectedTechnique)) {
+        const active = this.techniqueOptions.find((item) => item.id === this.selectedTechnique)
+        if (active) return [...top, active]
+      }
+      return top
+    },
+    hiddenTechniqueCount() {
+      return Math.max(0, this.techniqueOptions.length - this.visibleTechniqueOptions.length)
     },
     activeTechniqueLabel() {
       if (!this.selectedTechnique) return ''
@@ -225,7 +238,7 @@ export default {
         All Shots · {{ summary.total }}
       </button>
       <button
-        v-for="option in techniqueOptions"
+        v-for="option in visibleTechniqueOptions"
         :key="option.id"
         type="button"
         :data-technique-filter="option.id"
@@ -237,6 +250,15 @@ export default {
         @click="selectTechnique(option.id)"
       >
         {{ option.label }} · {{ option.count }}
+      </button>
+      <button
+        v-if="hiddenTechniqueCount > 0 || (showAllTechniques && techniqueOptions.length > 8)"
+        type="button"
+        data-toggle-techniques="true"
+        class="min-h-9 rounded-full border border-dashed border-edge-strong px-3 py-1.5 text-[12px] text-muted transition hover:text-paper"
+        @click="showAllTechniques = !showAllTechniques"
+      >
+        {{ showAllTechniques ? 'Show fewer' : `+ ${hiddenTechniqueCount} more` }}
       </button>
       <span v-if="selectedTechnique" data-filter-status class="ml-auto t-meta text-neutral-300">
         Showing {{ summary.shown }} of {{ summary.total }} · {{ activeTechniqueLabel }}

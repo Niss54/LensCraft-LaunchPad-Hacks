@@ -50,6 +50,29 @@ describe('LoginPage', () => {
     expect(wrapper.find('a[href="/terms"]').exists()).toBe(true)
   })
 
+  it('does not flash configuration error before /auth/config resolves', async () => {
+    let resolveFetch
+    vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { resolveFetch = resolve })))
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/login', name: 'login', component: LoginPage }],
+    })
+    await router.push('/login')
+    await router.isReady()
+
+    const wrapper = mount(LoginPage, { global: { plugins: [pinia, router] } })
+    expect(wrapper.text()).not.toContain('No sign-in method is configured')
+
+    resolveFetch(new Response(JSON.stringify({ google: true, dev_login: false, judge_demo: true }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }))
+    await flushPromises()
+    expect(wrapper.find('[data-testid="judge-demo-toggle"]').exists()).toBe(true)
+  })
+
   it('handles wrong passcode inline and enters /now on valid passcode', async () => {
     let signedIn = false
     const { wrapper, router } = await mountLogin(async (url, init) => {

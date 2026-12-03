@@ -166,4 +166,40 @@ describe('Hybrid visibility across Shots and Now', () => {
     expect(wrapper.find('[data-filter-status]').exists()).toBe(false)
     wrapper.unmount()
   })
+
+  it('collapses overflow technique filter pills cleanly behind +N more toggle', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/shots', name: 'shots', component: ShotsPage },
+        { path: '/shots/:shotId', name: 'shot', component: EmptyPage },
+      ],
+    })
+    await router.push('/shots')
+    await router.isReady()
+
+    const store = useShootsStore()
+    store.me = { id: 'photographer', record_mode: 'real' }
+    store.shots = [
+      {
+        shot: { id: 's-many', filename: 'many.jpg', kind: 'photo', status: 'analyzed', ingested_at: '2026-11-30T10:00:00Z', blobs: { thumb: 't1.jpg' } },
+        analysis: {
+          techniques: [
+            'rule_of_thirds', 'leading_lines', 'negative_space', 'symmetry', 'reflections',
+            'layering', 'silhouette', 'minimalism', 'backlight', 'warm_cool',
+          ].map((id) => ({ technique_id: id })),
+        },
+      },
+    ]
+
+    const wrapper = mount(ShotsPage, { global: { plugins: [pinia, router] } })
+    const toggle = wrapper.get('[data-toggle-techniques="true"]')
+    expect(toggle.text()).toBe('+ 2 more')
+    expect(wrapper.findAll('[data-technique-filter]')).toHaveLength(9) // All + 8 top
+
+    await toggle.trigger('click')
+    expect(toggle.text()).toBe('Show fewer')
+    expect(wrapper.findAll('[data-technique-filter]')).toHaveLength(11) // All + 10
+    wrapper.unmount()
+  })
 })

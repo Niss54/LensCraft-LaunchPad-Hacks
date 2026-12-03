@@ -517,6 +517,7 @@ export default {
             v-for="g in guides"
             :key="g"
             type="button"
+            :aria-pressed="guide === g"
             class="tap-target justify-center px-2 t-meta"
               :class="guide === g ? 'text-accent' : 'text-muted hover:text-paper'"
             @click="selectGuide(g)"
