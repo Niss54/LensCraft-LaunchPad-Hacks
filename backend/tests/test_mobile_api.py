@@ -334,3 +334,31 @@ async def test_mobile_snapshot_pairs_latest_shoot_with_its_record_when_older_sho
     body = response.json()
     assert body["latest_shoot"]["id"] == newer.id
     assert body["latest_shoot_record"]["shoot_id"] == newer.id
+
+
+def test_mobile_snapshot_recovers_stale_signed_session_without_500():
+    ctx = Context(
+        store=InMemoryStore(),
+        blobs=None,
+        bus=InProcessBus(),
+        drive=None,
+        tokens=None,
+    )
+    main.app.dependency_overrides[deps.get_context] = lambda: ctx
+    main.app.dependency_overrides[current_user] = lambda: {
+        "id": "judge-demo",
+        "email": "judge@lenscraft.demo",
+        "name": "Hackathon Judge",
+    }
+    try:
+        with TestClient(main.app) as client:
+            ok = client.get("/api/mobile/snapshot")
+            assert ok.status_code == 200
+            assert ok.json()["user"]["id"] == "judge-demo"
+
+        main.app.dependency_overrides[current_user] = lambda: {"id": "orphan-without-email"}
+        with TestClient(main.app) as client:
+            unauth = client.get("/api/mobile/snapshot")
+            assert unauth.status_code == 401
+    finally:
+        main.app.dependency_overrides.clear()

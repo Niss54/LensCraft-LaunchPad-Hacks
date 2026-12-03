@@ -68,8 +68,7 @@ Still open:
 - automatic Technique deprioritization still accepts blank comparability;
 - Keeper-backed Reproduce is considered before exact current Shoot Intent.
 
-The consolidated source review and proposed Scout envelope are in
-[ChatGPT repository and memory review](chatgpt-analysis-2026-11-24.md).
+The consolidated source review and proposed Scout envelope notes were integrated directly into this contract.
 
 ## Rules that do not move
 

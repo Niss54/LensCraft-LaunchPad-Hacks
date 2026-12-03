@@ -201,8 +201,7 @@ Cloud candidate. Physical readability remains part of phase 10.
 
 Do this only after explicit deployment approval.
 
-The read-only preflight is complete. It found eight external setup inputs recorded in
-[release readiness](release-readiness.md); [Cloud proof](cloud-proof.md) now owns the
+The read-only preflight recorded the required external setup inputs; [Cloud proof](cloud-proof.md) now owns the
 approved provisioning, deployment, transport reconciliation, and readback sequence.
 
 1. Select an exact accepted commit and rerun all local gates.

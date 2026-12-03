@@ -278,3 +278,21 @@ async def _refuse_sample_write(request: Request, ctx: Context, user_id: str) -> 
     user = await repo.find_user(ctx.store, user_id)
     if user is not None and user.record_mode is RecordMode.SAMPLE:
         raise HTTPException(409, "Sample Records are read-only interface fixtures")
+
+
+async def ensure_session_user(ctx: Context, session_user: dict) -> User:
+    """Return the persisted User, re-hydrating from a signed session if store reset."""
+    user = await repo.find_user(ctx.store, session_user["id"])
+    if user is not None:
+        return user
+    email = str(session_user.get("email") or "").strip()
+    if not email:
+        raise HTTPException(401, "not signed in")
+    user = User(
+        id=session_user["id"],
+        email=email,
+        name=str(session_user.get("name") or ""),
+        picture=str(session_user.get("picture") or ""),
+    )
+    await repo.put_user(ctx.store, user)
+    return user

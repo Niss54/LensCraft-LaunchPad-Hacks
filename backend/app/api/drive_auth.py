@@ -7,7 +7,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
 
-from app.api.auth import current_user
+from app.api.auth import current_user, ensure_session_user
 from app.api.deps import get_context
 from app.api.drive import ConnectResponse, connect
 from app.config import settings
@@ -100,7 +100,7 @@ async def disconnect_drive(
     session_user: dict = Depends(current_user),
     ctx: Context = Depends(get_context),
 ) -> Response:
-    user = await repo.get_user(ctx.store, session_user["id"])
+    user = await ensure_session_user(ctx, session_user)
     if user.drive_channel and ctx.drive is not None:
         await ctx.drive.stop(user.drive_channel.channel_id, user.drive_channel.resource_id)
     token = await ctx.tokens.get(user.id)

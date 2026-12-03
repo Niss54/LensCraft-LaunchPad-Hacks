@@ -30,8 +30,8 @@ RUN npm run build
 # --- runtime --------------------------------------------------------------
 FROM python:3.12-slim
 
-# ffmpeg: contact sheets and ffprobe for video shots. The old Visual QA image
-# forgot this and video only ever worked on dev machines.
+# ffmpeg: contact sheets and ffprobe for video shots (earlier image builds
+# omitted this and video only worked on dev machines).
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/* \
     && useradd -m -u 1000 appuser
 

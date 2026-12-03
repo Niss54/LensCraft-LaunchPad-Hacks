@@ -38,6 +38,23 @@ _FALLBACK_MARKERS = (
     "deadline_exceeded",
 )
 
+# API key, auth, billing, or internal provider failures trigger Groq backup cleanly
+# (unlike Gemini->Gemini flash fallback, which shares the same GOOGLE_API_KEY).
+_GROQ_KEY_FAILURE_MARKERS = (
+    "api_key",
+    "api key",
+    "401",
+    "unauthenticated",
+    "403",
+    "permission_denied",
+    "500",
+    "internal",
+    "suspended",
+    "leaked",
+    "billing",
+    "expired",
+)
+
 _MIME_BY_SUFFIX = {
     ".png": "image/png",
     ".jpg": "image/jpeg",
@@ -114,7 +131,7 @@ def _is_groq_fallback_eligible(error: BaseException) -> bool:
     if isinstance(error, asyncio.CancelledError | _WorkflowBudgetTimeout):
         return False
     lower = flatten_exception_text(error).lower()
-    return any(marker in lower for marker in _FALLBACK_MARKERS)
+    return any(marker in lower for marker in (*_FALLBACK_MARKERS, *_GROQ_KEY_FAILURE_MARKERS))
 
 
 def image_part(path: str | Path) -> types.Part:

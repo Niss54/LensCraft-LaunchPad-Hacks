@@ -139,7 +139,7 @@ The backend suite uses real files, real ffmpeg, real stores, and integration con
 3. When you generate a Railway public domain, `RAILWAY_PUBLIC_DOMAIN` automatically derives `FRONTEND_ORIGIN`, `OAUTH_REDIRECT_URI`, `DRIVE_WEBHOOK_URL`, and `SESSION_HTTPS_ONLY=true`.
 4. Set required environment variables on Railway:
    - `GOOGLE_API_KEY`, `MODEL_FLASH=gemini-3-flash-preview`, `HYBRID_CLIENT_MODEL=gemini-3-flash-preview`, and optional `GROQ_API_KEY` (Groq multimodal/text backup when Gemini quota exhausts)
-   - `USE_VERTEX_AI=false`, `CLOUD_STATE=false`, `ALLOW_DEV_LOGIN=false` (set `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` with `https://lenscraft-launchpad-hacks-production.up.railway.app/auth/callback` in Google OAuth, `JUDGE_ACCESS_CODE=<your-judge-access-code>` for reviewer access, and optional `GOOGLE_SITE_VERIFICATION=<token>` for Search Console)
+   - `USE_VERTEX_AI=false`, `CLOUD_STATE=false`, `ALLOW_DEV_LOGIN=false` (set `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` with `https://lenscraft-launchpad-hacks-production.up.railway.app/auth/callback` in Google OAuth, `JUDGE_ACCESS_CODE=LC-JUDGE-95F03A35` for reviewer access, and optional `GOOGLE_SITE_VERIFICATION=<token>` for Search Console)
    - `SESSION_SECRET`, `TASKS_TOKEN`
    - `VITE_FIREBASE_*` and `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` (passed cleanly as Docker build args for the frontend build)
 

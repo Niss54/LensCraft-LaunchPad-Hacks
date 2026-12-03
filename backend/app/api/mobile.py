@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from app.api import experiments as experiment_api
 from app.api import shots as shot_api
-from app.api.auth import current_user
+from app.api.auth import current_user, ensure_session_user
 from app.api.deps import get_context
 from app.domain.entities import (
     CaptureSession,
@@ -67,7 +67,7 @@ async def snapshot(
     session_user: dict = Depends(current_user),
     ctx: Context = Depends(get_context),
 ) -> Response:
-    user = await repo.get_user(ctx.store, session_user["id"])
+    user = await ensure_session_user(ctx, session_user)
     sessions = await repo.list_capture_sessions(ctx.store, user.id, limit=1)
     runs = await repo.list_runs(ctx.store, user.id, limit=1)
     experiments = await repo.list_experiments(ctx.store, user.id, limit=20)

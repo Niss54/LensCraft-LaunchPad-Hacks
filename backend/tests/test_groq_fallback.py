@@ -75,6 +75,15 @@ def test_is_groq_fallback_eligible_checks_key_and_error_markers(monkeypatch):
     monkeypatch.setattr(settings, "groq_api_key", "gsk_test_only")
     assert runtime._is_groq_fallback_eligible(RuntimeError("429 RESOURCE_EXHAUSTED")) is True
     assert runtime._is_groq_fallback_eligible(RuntimeError("quota exceeded")) is True
+    assert (
+        runtime._is_groq_fallback_eligible(RuntimeError("400 INVALID_ARGUMENT: API_KEY_INVALID"))
+        is True
+    )
+    assert (
+        runtime._is_groq_fallback_eligible(RuntimeError("403 PERMISSION_DENIED: API key expired"))
+        is True
+    )
+    assert runtime._is_groq_fallback_eligible(RuntimeError("401 UNAUTHENTICATED")) is True
     assert runtime._is_groq_fallback_eligible(runtime._WorkflowBudgetTimeout("budget")) is False
 
 
