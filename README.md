@@ -16,7 +16,7 @@ Built for **[LaunchPad Hacks](https://launchpad-hacks.devpost.com/)** (hosted by
 |---|---|---|
 | **Source Repository** | [github.com/Niss54/LensCraft-LaunchPad-Hacks](https://github.com/Niss54/LensCraft-LaunchPad-Hacks) | Full-stack Web PWA, FastAPI + Google ADK backend, and Android client |
 | **Live Web App** | [lenscraft-launchpad-hacks-production.up.railway.app](https://lenscraft-launchpad-hacks-production.up.railway.app) | Single-container Railway deployment (`Dockerfile` + `railway.json`); serves `/privacy` and `/terms` on the same origin |
-| **Demo Video** | Pending fresh LaunchPad Hacks walkthrough | <!-- TODO: add new YouTube walkthrough URL once uploaded --> |
+| **Demo Video** | [LaunchPad Hacks Walkthrough (YouTube)](https://youtu.be/fIBM0W3FINc) | Full walkthrough covering Railway PWA, Exposure Triangle, Technique Filter, Study Card export, and Android Hybrid AI |
 | **Android Client** | [`android/`](android/) | Native Kotlin + Compose + WorkManager Phone Source with Firebase AI Logic & Reviewer Demo Passcode |
 | **Sign-In Options** | Google OAuth 2.0 & Reviewer Demo Passcode | Passcode endpoint `POST /auth/judge-login` (web) and `POST /auth/android/judge-session` (Android) |
 
