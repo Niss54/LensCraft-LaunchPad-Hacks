@@ -511,15 +511,15 @@ export default {
           </button>
         </div>
 
-          <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-edge bg-panel px-3 py-2.5">
-            <span class="eyebrow mr-1">Guide</span>
+          <div class="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1.5 rounded-xl border border-edge bg-panel px-3 py-2">
+            <span class="eyebrow mr-1.5">Guide</span>
           <button
             v-for="g in guides"
             :key="g"
             type="button"
             :aria-pressed="guide === g"
-            class="tap-target justify-center px-2 t-meta"
-              :class="guide === g ? 'text-accent' : 'text-muted hover:text-paper'"
+            class="inline-flex min-h-9 items-center justify-center rounded-lg px-2 t-meta transition"
+              :class="guide === g ? 'bg-accent/15 font-medium text-accent' : 'text-muted hover:text-paper'"
             @click="selectGuide(g)"
           >
             {{ labels[g] }}
