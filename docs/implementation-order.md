@@ -298,8 +298,8 @@ snapshot schema changes without first changing the domain model.
 - broad Android visual redesign unrelated to the proof path;
 - public Play Store release.
 
-These are not missing pieces of the deadline claim. Adding them now would reduce the
-chance of proving the work already built.
+These are not missing pieces of the deadline claim. Adding them now would reduce focus on
+verifying the core pipeline cleanly.
 
 ## Commit sequence from the current branch
 

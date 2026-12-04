@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1080" viewBox="0 0 1440 1080" role="img" aria-labelledby="title desc">
+  <title id="title">LensCraft still-image workflow</title>
+  <desc id="desc">Android and web send accepted Shots to an authenticated backend. Optional Firebase Quick Read reports its actual source. Deterministic stages and the Analyst produce Shoot Records and optional Experiments. Local execution and deployment security require separate runtime evidence.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#58738f"/></marker>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #19344e; }
+      .title { font-size: 40px; font-weight: 700; }
+      .head { font-size: 25px; font-weight: 700; }
+      .body { font-size: 21px; }
+      .note { font-size: 18px; fill: #43596d; }
+      .box { fill: white; stroke: #8ca5bf; stroke-width: 2; }
+      .line { fill: none; stroke: #58738f; stroke-width: 3; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1440" height="1080" fill="#f3f7fb"/>
+  <text x="60" y="70" class="title">LensCraft | Still-image workflow</text>
+  <text x="60" y="108" class="body">Implemented paths and evidence boundaries | LaunchPad Hacks</text>
+
+  <rect x="60" y="150" width="630" height="160" rx="16" class="box"/>
+  <text x="84" y="190" class="head">Photographer and clients</text>
+  <text x="84" y="226" class="body">Android system Camera / web upload / optional Drive</text>
+  <text x="84" y="258" class="body">Photographer owns Keeper and Experiment choices</text>
+  <text x="84" y="286" class="note">Android and web access one Photographer record</text>
+
+  <rect x="750" y="150" width="630" height="160" rx="16" fill="#fff9e9" stroke="#cfaa52" stroke-width="2"/>
+  <text x="774" y="190" class="head">Optional Firebase AI Logic Quick Read</text>
+  <text x="774" y="226" class="body">Prefer local model when available; cloud fallback</text>
+  <text x="774" y="258" class="body">Persist SDK source and measured latency</text>
+  <text x="774" y="286" class="note">Single preliminary read; no guaranteed offline workflow</text>
+  <path d="M690 230 H744" class="line"/>
+
+  <rect x="60" y="365" width="1320" height="120" rx="16" class="box"/>
+  <text x="84" y="405" class="head">Authenticated FastAPI backend | Railway primary deployment</text>
+  <text x="84" y="441" class="body">Google OAuth or reviewer passcode | accepted Shot and durable Run | synced Quick Read</text>
+  <text x="84" y="469" class="note">Deep Analysis processes uploaded media on the server, independently of the Quick Read source</text>
+  <path d="M375 310 V359" class="line"/><path d="M1065 310 V359" class="line"/>
+
+  <rect x="60" y="540" width="630" height="185" rx="16" class="box"/>
+  <text x="84" y="580" class="head">Per-Shot stages</text>
+  <text x="84" y="616" class="body">Ingest: EXIF and measured pixels</text>
+  <text x="84" y="648" class="body">Analyst: ADK panel and structured visual Evidence</text>
+  <text x="84" y="680" class="body">Cartographer, Judge where applicable, Scribe</text>
+  <text x="84" y="708" class="note">Taxonomy, cell references, Criteria and retries checked by code</text>
+  <path d="M375 485 V534" class="line"/>
+
+  <rect x="750" y="540" width="630" height="185" rx="16" fill="#eef8f0" stroke="#71a984" stroke-width="2"/>
+  <text x="774" y="580" class="head">Settled Shoot Record</text>
+  <text x="774" y="616" class="body">Run coverage and revisioned Shoot membership</text>
+  <text x="774" y="648" class="body">Repeated decisions, variations and blind spots</text>
+  <text x="774" y="680" class="body">Scout chooses eligible help from stored Evidence</text>
+  <text x="774" y="708" class="note">Optional Experiment; Reproduce alone uses a Verdict</text>
+  <path d="M690 630 H744" class="line"/>
+
+  <rect x="60" y="780" width="1320" height="115" rx="16" class="box"/>
+  <text x="84" y="820" class="head">Returned work and durable memory</text>
+  <text x="84" y="855" class="body">Shot Teaching Receipt | Technique Map | Journey | Study Card exports | Photographer-owned sharing</text>
+  <text x="84" y="883" class="note">FileStore + local blobs on persistent Railway volume, or optional Firestore + GCS adapters</text>
+  <path d="M1065 725 V774" class="line"/>
+
+  <text x="60" y="950" class="head">Read the proof at the boundary</text>
+  <text x="60" y="988" class="body">App Check integration is not proof of console enforcement. Backend auth is a separate control.</text>
+  <text x="60" y="1020" class="body">Device support, model quality, physical Android acceptance and deployed fixes need runtime checks.</text>
+  <text x="60" y="1052" class="note">No artistic score. Model opinion, measured Evidence and Photographer signals remain separate.</text>
+</svg>
