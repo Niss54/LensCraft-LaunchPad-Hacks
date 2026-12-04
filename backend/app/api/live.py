@@ -14,11 +14,11 @@ import json
 import logging
 import time
 
-from fastapi import APIRouter, WebSocket
+from fastapi import APIRouter, HTTPException, WebSocket
 from google.genai import types
 
 from app.agents import coach as agent
-from app.api.auth import SESSION_USER_KEY
+from app.api.auth import SESSION_USER_KEY, require_allowed_identity
 from app.api.deps import get_context
 from app.config import settings
 from app.domain.entities import SignalScope
@@ -40,6 +40,11 @@ TRANSCRIPT_CHARS = 1500
 async def live(websocket: WebSocket, shot_id: str):
     user = websocket.session.get(SESSION_USER_KEY)
     if not user:
+        await websocket.close(code=4401)
+        return
+    try:
+        require_allowed_identity(user["id"])
+    except HTTPException:
         await websocket.close(code=4401)
         return
     ctx = get_context()

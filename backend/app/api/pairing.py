@@ -25,7 +25,7 @@ from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app.api.auth import SESSION_USER_KEY
+from app.api.auth import SESSION_USER_KEY, require_allowed_identity
 from app.api.deps import get_context
 from app.domain.entities import now
 from app.infra import repository as repo
@@ -60,6 +60,7 @@ async def create_code(request: Request, ctx: Context = Depends(get_context)):
     session_user = request.session.get(SESSION_USER_KEY)
     if not session_user:
         raise HTTPException(401, "not signed in")
+    require_allowed_identity(session_user["id"])
     code = new_code()
     await repo.put_pairing_code(ctx.store, code, session_user["id"], now() + CODE_TTL)
     return CodeOut(code=code, expires_in_seconds=int(CODE_TTL.total_seconds()))
@@ -86,6 +87,7 @@ async def claim(body: ClaimIn, ctx: Context = Depends(get_context)):
     user_id = await repo.spend_pairing_code(ctx.store, body.code.strip().upper(), now())
     if user_id is None:
         raise HTTPException(404, "that code is not valid any more")
+    require_allowed_identity(user_id)
     token = secrets.token_urlsafe(32)
     await repo.put_device(ctx.store, token_fingerprint(token), user_id, body.device)
     await repo.record(ctx.store, user_id, "pairing", "paired", {"device": body.device})

@@ -93,7 +93,14 @@ async def me(request: Request):
     user = request.session.get(SESSION_USER_KEY)
     if not user:
         raise HTTPException(401, "not signed in")
+    require_allowed_identity(user["id"])
     return user
+
+
+def require_allowed_identity(user_id: str) -> None:
+    """Disabling local login also retires its existing cookies and paired tokens."""
+    if user_id.startswith("dev:") and not settings.dev_login_allowed:
+        raise HTTPException(401, "development session is unavailable on this deployment")
 
 
 @router.post("/logout")
@@ -244,6 +251,7 @@ async def current_user(
     """
     user = request.session.get(SESSION_USER_KEY)
     if user:
+        require_allowed_identity(user["id"])
         await _refuse_sample_write(request, ctx, user["id"])
         return user
 
@@ -254,6 +262,7 @@ async def current_user(
 
         device = await repo.find_device(ctx.store, pairing.token_fingerprint(token.strip()))
         if device:
+            require_allowed_identity(device["user_id"])
             expires = device.get("expires_at")
             if expires and datetime.fromisoformat(expires) <= datetime.now(now().tzinfo):
                 await repo.delete_device(ctx.store, device["fingerprint"])

@@ -105,6 +105,10 @@ export default {
             <p class="mt-1.5 t-meta">
               Enter the passcode from Testing Credentials to test uploads, Agent Runs, and Firebase AI Logic without Google sign-in.
             </p>
+            <p class="mt-2 t-meta">
+              This is a shared reviewer workspace. Use only non-sensitive demonstration images;
+              other reviewers can see and change its records.
+            </p>
             <input
               v-model="passcode"
               type="password"

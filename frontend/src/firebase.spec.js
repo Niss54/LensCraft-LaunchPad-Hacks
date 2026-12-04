@@ -67,7 +67,7 @@ describe('firebase hybrid helper', () => {
   it('probes on-device Prompt API availability cleanly without throwing', async () => {
     const absent = await probeEdgeHybridAvailability({})
     expect(absent.edgeReady).toBe(false)
-    expect(absent.detail).toMatch(/reCAPTCHA Enterprise/i)
+    expect(absent.detail).toMatch(/Firebase AI Logic uses cloud fallback/i)
 
     const ready = await probeEdgeHybridAvailability({
       LanguageModel: { availability: async () => 'available' },

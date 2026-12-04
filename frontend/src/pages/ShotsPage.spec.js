@@ -76,7 +76,7 @@ describe('Hybrid visibility across Shots and Now', () => {
     const wrapper = mount(HybridEngineStrip, { global: { plugins: [pinia] } })
     expect(wrapper.find('[data-hybrid-strip="true"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('Firebase AI Logic · PREFER_ON_DEVICE')
-    expect(wrapper.text()).toContain('App Check: reCAPTCHA Enterprise Enforced')
+    expect(wrapper.text()).toContain('App Check integration · enforcement managed in Firebase')
     expect(wrapper.text()).toContain('1 On-device Nano · 1 Cloud Gemini')
   })
 

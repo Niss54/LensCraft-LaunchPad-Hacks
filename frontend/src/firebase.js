@@ -106,7 +106,7 @@ export async function probeEdgeHybridAvailability(host = globalThis) {
     edgeReady: false,
     status: 'unavailable',
     detail:
-      'Edge Gemini Nano unavailable in this browser · Firebase App Check (reCAPTCHA Enterprise) routes automatically to Cloud Gemini.',
+      'Gemini Nano unavailable in this browser · Firebase AI Logic uses cloud fallback when available.',
   }
   try {
     const api = host?.LanguageModel || host?.ai?.languageModel

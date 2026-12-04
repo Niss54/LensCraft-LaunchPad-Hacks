@@ -5,6 +5,7 @@ name lives here.
 """
 
 import os
+from urllib.parse import urlsplit
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -189,6 +190,8 @@ class Settings(BaseSettings):
     railway_public_domain: str = ""
     railway_static_url: str = ""
     railway_volume_mount_path: str = ""
+    railway_environment_id: str = ""
+    k_service: str = ""
 
     @model_validator(mode="after")
     def _apply_hosting_defaults(self) -> "Settings":
@@ -217,7 +220,29 @@ class Settings(BaseSettings):
 
     @property
     def dev_login_allowed(self) -> bool:
-        return self.allow_dev_login and not self.cloud_state and not self.gcs_bucket
+        """Email-only login is a loopback development aid, never hosted auth."""
+        if not self.allow_dev_login or any(
+            (
+                self.cloud_state,
+                self.gcs_bucket,
+                self.render_external_url,
+                self.railway_public_domain,
+                self.railway_static_url,
+                self.railway_environment_id,
+                self.railway_volume_mount_path,
+                self.k_service,
+                self.session_https_only,
+            )
+        ):
+            return False
+        try:
+            return all(
+                urlsplit(url).scheme in {"http", "https"}
+                and urlsplit(url).hostname in {"localhost", "127.0.0.1", "::1"}
+                for url in (self.frontend_origin, self.oauth_redirect_uri)
+            )
+        except ValueError:
+            return False
 
     @property
     def in_process_pipeline(self) -> bool:

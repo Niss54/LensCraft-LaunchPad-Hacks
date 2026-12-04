@@ -56,7 +56,7 @@ export default {
           <span class="h-2 w-2 shrink-0 rounded-full" :class="edgeReady ? 'bg-accent' : 'bg-edge-strong'" />
           <p class="eyebrow text-accent">Firebase AI Logic · PREFER_ON_DEVICE</p>
         </div>
-        <span class="t-meta">App Check: reCAPTCHA Enterprise Enforced</span>
+        <span class="t-meta">App Check integration · enforcement managed in Firebase</span>
       </div>
       <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2">
         <p v-if="edgeDetail" class="t-meta text-neutral-300">{{ edgeDetail }}</p>
